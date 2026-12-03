@@ -1,0 +1,27 @@
+{
+  "name": "@zediot/aiot-engineering-tools",
+  "version": "1.0.0",
+  "description": "Zero-dependency engineering calculators and hardware selection checklists for Edge LLM (RK3588/Jetson), ESP32, MQTT/Modbus IoT capacity, and Tuya AIoT projects.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://www.zedyer.com/services/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zediot/aiot-engineering-tools.git"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "iot",
+    "aiot",
+    "esp32",
+    "mqtt",
+    "modbus",
+    "edge-ai",
+    "llm",
+    "rk3588",
+    "tuya",
+    "calculator"
+  ]
+}

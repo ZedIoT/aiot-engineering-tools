@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32 全系列交互式芯片选型器 | ZedIoT / 星野云联</title>
+  <style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; background: #f5f7fb; --accent: #f28a2e; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  a { text-decoration: none; }
+  .btn-primary { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 8px; background: #0f4c81; color: #fff; font-size: 14px; font-weight: 600; }
+  .tool-hero { padding: 48px 0 36px !important; }
+
+
+  .tool-hero {
+    padding: 132px 0 48px;
+    background: linear-gradient(135deg, #0f1f33 0%, #1b3654 100%);
+    color: #fff;
+  }
+  .tool-breadcrumb { display: flex; gap: 8px; margin-bottom: 16px; font-size: 13px; color: rgba(255, 255, 255, 0.72); }
+  .tool-breadcrumb a { color: rgba(255, 255, 255, 0.88); }
+  .tool-hero h1 { margin: 0 0 14px; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.2; }
+  .tool-hero p { max-width: 780px; margin: 0; color: rgba(255, 255, 255, 0.88); font-size: 16px; line-height: 1.7; }
+
+  .tool-workspace { background: #f5f7fb; padding: 42px 0; }
+  .tool-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 24px; align-items: start; }
+  .tool-panel { padding: 26px; border: 1px solid #dce5ef; border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgba(15, 31, 51, 0.05); }
+  .tool-panel h2 { margin: 0 0 18px; color: #0f172a; font-size: 19px; }
+
+  .tool-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .tool-field span { color: #334155; font-size: 13.5px; font-weight: 600; }
+  .tool-field select { width: 100%; height: 42px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; font-size: 14px; }
+
+  .esp-rec-list { display: grid; gap: 12px; margin-bottom: 18px; }
+  .esp-rec-card { padding: 15px 17px; border: 1px solid #dce5ef; border-radius: 10px; background: #f8fafc; }
+  .esp-rec-card.is-top { border-color: #0f4c81; background: #f0f7ff; }
+  .esp-rec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .esp-badge { display: inline-block; padding: 2px 8px; margin-right: 8px; border-radius: 999px; background: #0f4c81; color: #fff; font-size: 11.5px; font-weight: 600; }
+  .esp-rec-card:not(.is-top) .esp-badge { background: #64748b; }
+  .esp-rec-head strong { color: #0f172a; font-size: 16px; }
+  .esp-rec-head small { color: #475569; font-size: 12.5px; margin-left: 4px; }
+  .esp-score { color: #0f4c81; font-size: 13px; font-weight: 700; }
+  .esp-spec, .esp-rec-reason, .esp-pitfall { margin: 5px 0 0; color: #334155; font-size: 13.5px; line-height: 1.6; }
+  .esp-pitfall a { color: #0f4c81; font-weight: 600; text-decoration: underline; }
+
+  .tool-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-outline-dark { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border: 1px solid #0f4c81; border-radius: 8px; color: #0f4c81; font-size: 14px; font-weight: 600; }
+
+  .tool-related { padding: 40px 0 60px; background: #fff; }
+  .tool-related h2 { margin: 0 0 18px; font-size: 21px; color: #0f172a; }
+  .tool-links-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 36px; }
+  .tool-links-grid a { display: flex; flex-direction: column; gap: 5px; padding: 15px 17px; border: 1px solid #dce5ef; border-radius: 10px; background: #f8fafc; color: #0f172a; }
+  .tool-links-grid a:hover { border-color: var(--accent); background: #fff; }
+  .tool-links-grid small { color: #64748b; font-size: 12px; }
+  .tool-links-grid strong { font-size: 14.5px; line-height: 1.45; }
+
+  .tool-faq details { padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px; background: #f8fafc; }
+  .tool-faq summary { cursor: pointer; font-weight: 600; color: #0f172a; font-size: 15px; }
+  .tool-faq p { margin: 10px 0 0; color: #475569; font-size: 14px; line-height: 1.7; }
+
+  @media (max-width: 900px {
+    .tool-grid, .tool-links-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div style="background:#0b1727;color:#cbd5e1;padding:10px 20px;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    <span><a href="./index.html" style="color:#fff;font-weight:600;">← 返回离线工具箱</a></span>
+    <span>在线完整版：<a href="https://www.zedyer.com/tools/esp32-chip-selector/" style="color:#f28a2e;">https://www.zedyer.com/tools/esp32-chip-selector/</a></span>
+  </div>
+  
+  <section class="tool-hero">
+    <div class="container">
+      <nav class="tool-breadcrumb" aria-label="面包屑">
+        <a href="https://www.zedyer.com/">首页</a>
+        <span>/</span>
+        <a href="https://www.zedyer.com/services/esp32-development-service/">ESP32 开发服务</a>
+        <span>/</span>
+        <span>ESP32 芯片选型器</span>
+      </nav>
+      <h1>ESP32 全系列交互式芯片选型器</h1>
+      <p>
+        按无线协议、屏幕与相机接口、离线语音 / TinyML 需求及 BOM 成本偏好，快速匹配 ESP32、ESP32-C3、ESP32-S3、ESP32-C6 与 ESP32-P4 最佳落地方案与避坑清单。
+      </p>
+    </div>
+  </section>
+
+  <section class="section tool-workspace">
+    <div class="container tool-grid">
+      <form class="tool-panel" id="esp-form" onsubmit="return false;">
+        <h2>1. 选择你的硬件需求</h2>
+
+        <label class="tool-field">
+          <span>无线通信需求</span>
+          <select id="esp-radio">
+            <option value="wifi-ble" selected>常规 Wi-Fi + BLE 5（联网与手机配网）</option>
+            <option value="matter-thread">需要 Thread / Zigbee / Matter 多协议 (802.15.4)</option>
+            <option value="wifi6">需要 Wi-Fi 6 低功耗唤醒 (TWT)</option>
+            <option value="bt-classic">需要经典蓝牙 (BT Classic / 音频 SPP)</option>
+            <option value="wired">有线以太网为主或可接受无线伴随芯片</option>
+          </select>
+        </label>
+
+        <label class="tool-field">
+          <span>屏幕与摄像头接口</span>
+          <select id="esp-display">
+            <option value="none" selected>无屏或小尺寸 SPI/I2C 屏</option>
+            <option value="rgb-lvgl">中尺寸 RGB / QSPI 彩屏（LVGL 触控旋钮/中控）</option>
+            <option value="mipi-hd">高清大屏 MIPI-DSI 或 MIPI-CSI 摄像头</option>
+          </select>
+        </label>
+
+        <label class="tool-field">
+          <span>端侧 AI 与语音能力</span>
+          <select id="esp-ai">
+            <option value="none" selected>无本地 AI 推理需求</option>
+            <option value="voice-tinyml">离线语音唤醒 / 全双工对话 / 轻量 TinyML</option>
+            <option value="edge-vision">端侧视觉识别 / H.264 视频编码</option>
+          </select>
+        </label>
+
+        <label class="tool-field">
+          <span>项目优先级</span>
+          <select id="esp-cost">
+            <option value="low-bom">极致低成本大批量产</option>
+            <option value="balanced" selected>性能、生态与成本均衡</option>
+            <option value="high-perf">高性能与扩展余量优先</option>
+          </select>
+        </label>
+      </form>
+
+      <div class="tool-panel tool-result" aria-live="polite">
+        <h2>2. 推荐芯片与工程核对结论</h2>
+        <div id="esp-recommendations" class="esp-rec-list"></div>
+        <div class="tool-actions">
+          <a class="btn btn-primary" href="https://www.zedyer.com/services/esp32-development-service/">查看 ESP32 定制开发服务 →</a>
+          <a class="btn btn-outline-dark" href="https://www.zedyer.com/contact/">预约硬件方案评审</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tool-related">
+    <div class="container">
+      <h2>ESP32 深度选型文档与配套工具</h2>
+      <div class="tool-links-grid">
+        <a href="https://www.zedyer.com/iot-knowledge/esp32-c3-vs-s3-vs-c6-for-custom-firmware/">
+          <small>选型对比</small>
+          <strong>ESP32-C3、S3、C6 怎么选：固件、TinyML、Matter 与量产边界</strong>
+        </a>
+        <a href="https://www.zedyer.com/iot-knowledge/esp32-p4-vs-esp32-s3-hmi-vision-selection/">
+          <small>屏显与视觉</small>
+          <strong>ESP32-P4 和 ESP32-S3 怎么选：先看屏幕、相机和无线的系统边界</strong>
+        </a>
+        <a href="https://www.zedyer.com/tools/edge-llm-memory-calculator/">
+          <small>在线工具</small>
+          <strong>边缘大模型显存与量化测算器（RK3588 / Jetson / GPU）</strong>
+        </a>
+        <a href="https://www.zedyer.com/tools/tuya-project-readiness-checklist/">
+          <small>在线工具</small>
+          <strong>涂鸦 AIoT 项目启动与技术准备自检清单</strong>
+        </a>
+      </div>
+
+      </div></section>
+
+  <script>
+(function () {
+  var CHIPS = [
+    {
+      id: "esp32-c3",
+      name: "ESP32-C3",
+      tag: "高性价比 Wi-Fi + BLE 5",
+      cpu: "单核 RISC-V 160MHz · 400KB SRAM",
+      radio: "Wi-Fi 4 + BLE 5 (LE)",
+      pitfall: "无外挂 PSRAM、IO 数量相对精简，不适合大彩屏或本地语音/视觉推理。",
+      href: "/iot-knowledge/what-are-esp32-series-chips-suitable-for/"
+    },
+    {
+      id: "esp32-s3",
+      name: "ESP32-S3",
+      tag: "屏显 / 语音 / TinyML 主力",
+      cpu: "双核 Xtensa LX7 240MHz · 512KB SRAM + AI 向量指令",
+      radio: "Wi-Fi 4 + BLE 5 (LE)",
+      pitfall: "带 RGB 屏并跑语音/AI 时务必选配 Octal PSRAM 模组，并隔离网络与渲染核心。",
+      href: "/iot-knowledge/esp32-ai-voice-webrtc-websocket-mqtt-udp-selection/"
+    },
+    {
+      id: "esp32-c6",
+      name: "ESP32-C6",
+      tag: "Matter / Thread / Wi-Fi 6 多协议",
+      cpu: "单核 RISC-V 160MHz + 低功耗核 · 512KB SRAM",
+      radio: "Wi-Fi 6 + BLE 5 + IEEE 802.15.4 (Thread/Zigbee)",
+      pitfall: "不支持外挂 PSRAM，适合低功耗传感、智能开关与 Matter 终端，不适合复杂图形界面。",
+      href: "/solutions/esp32-c6-matter-thread-smart-product-development/"
+    },
+    {
+      id: "esp32-p4",
+      name: "ESP32-P4（+ C6 无线伴随芯片）",
+      tag: "高清大屏 HMI / 端侧视觉旗舰",
+      cpu: "双核高性能 RISC-V 400MHz · 768KB SRAM + MIPI-CSI/DSI + H.264",
+      radio: "无内置无线（支持配 ESP32-C6 伴随芯片或 RMII 以太网）",
+      pitfall: "硬件 PCB 需考虑高速 MIPI/PSRAM 走线，联网需提前规划双芯片固件升级与功耗预算。",
+      href: "/iot-knowledge/esp32-p4-vs-esp32-s3-hmi-vision-selection/"
+    },
+    {
+      id: "esp32",
+      name: "ESP32（经典系列）",
+      tag: "经典蓝牙 + 成熟工业数传",
+      cpu: "双核 Xtensa LX6 240MHz · 520KB SRAM",
+      radio: "Wi-Fi 4 + 经典蓝牙 (BT Classic) + BLE 4.2",
+      pitfall: "新项目若无需经典蓝牙，建议优先迁移至 ESP32-C3 / S3 / C6 以获取更长供货周期与 BLE 5。",
+      href: "/solutions/esp32-rs485-modbus-device-networking/"
+    }
+  ];
+
+  function scoreChips() {
+    var radio = document.getElementById("esp-radio").value;
+    var display = document.getElementById("esp-display").value;
+    var ai = document.getElementById("esp-ai").value;
+    var cost = document.getElementById("esp-cost").value;
+
+    var scored = CHIPS.map(function (c) {
+      var s = 50;
+      var reasons = [];
+
+      if (radio === "matter-thread") {
+        if (c.id === "esp32-c6") { s += 45; reasons.push("原生支持 802.15.4 (Thread/Zigbee) 与 Matter"); }
+        else if (c.id === "esp32-p4") { s += 15; reasons.push("可外挂 C6 伴随芯片实现 Matter/Thread"); }
+        else { s -= 30; }
+      } else if (radio === "wifi6") {
+        if (c.id === "esp32-c6") { s += 45; reasons.push("原生支持 Wi-Fi 6 与 TWT 省电"); }
+        else if (c.id === "esp32-p4") { s += 15; reasons.push("可配 C6 伴随芯片获得 Wi-Fi 6"); }
+        else { s -= 25; }
+      } else if (radio === "bt-classic") {
+        if (c.id === "esp32") { s += 50; reasons.push("唯一原生支持经典蓝牙 (BT Classic)"); }
+        else { s -= 35; }
+      } else if (radio === "wired") {
+        if (c.id === "esp32-p4") { s += 25; reasons.push("内置以太网 MAC，适合工业有线 HMI/视觉终端"); }
+        if (c.id === "esp32") { s += 15; reasons.push("支持以太网 MAC 外接 PHY"); }
+      } else {
+        if (c.id === "esp32-c3" || c.id === "esp32-s3") { s += 15; }
+      }
+
+      if (display === "mipi-hd") {
+        if (c.id === "esp32-p4") { s += 45; reasons.push("原生 MIPI-DSI/CSI 高清屏显与相机接口"); }
+        else if (c.id === "esp32-s3") { s += 5; }
+        else { s -= 30; }
+      } else if (display === "rgb-lvgl") {
+        if (c.id === "esp32-s3") { s += 40; reasons.push("内置 RGB LCD + PSRAM，LVGL 生态最成熟"); }
+        else if (c.id === "esp32-p4") { s += 25; reasons.push("图形与像素处理余量充足"); }
+        else { s -= 20; }
+      } else {
+        if (c.id === "esp32-c3" || c.id === "esp32-c6") { s += 10; }
+      }
+
+      if (ai === "edge-vision") {
+        if (c.id === "esp32-p4") { s += 40; reasons.push("支持 H.264 硬件编码与更高端侧视觉算力"); }
+        else if (c.id === "esp32-s3") { s += 20; reasons.push("可运行轻量视觉检测模型 (ESP-DL)"); }
+        else { s -= 25; }
+      } else if (ai === "voice-tinyml") {
+        if (c.id === "esp32-s3") { s += 40; reasons.push("AI/DSP 向量加速，离线唤醒与全双工语音主力"); }
+        else if (c.id === "esp32-p4") { s += 25; reasons.push("双核高性能与丰富音频接口"); }
+        else { s -= 20; }
+      }
+
+      if (cost === "low-bom") {
+        if (c.id === "esp32-c3") { s += 25; reasons.push("大批量产 BOM 成本最具优势"); }
+        else if (c.id === "esp32-c6") { s += 10; }
+        else if (c.id === "esp32-p4") { s -= 15; }
+      } else if (cost === "high-perf") {
+        if (c.id === "esp32-p4") { s += 20; }
+        if (c.id === "esp32-s3") { s += 15; }
+      }
+
+      return { chip: c, score: Math.max(10, Math.min(99, s)), reasons: reasons };
+    });
+
+    scored.sort(function (a, b) { return b.score - a.score; });
+
+    var container = document.getElementById("esp-recommendations");
+    container.innerHTML = scored.slice(0, 3).map(function (item, idx) {
+      var badge = idx === 0 ? "首选推荐" : "备选方案";
+      var reasonHtml = item.reasons.length
+        ? "<p class='esp-rec-reason'><strong>匹配要点：</strong>" + item.reasons.join("；") + "。</p>"
+        : "";
+      return (
+        "<div class='esp-rec-card" + (idx === 0 ? " is-top" : "") + "'>" +
+          "<div class='esp-rec-head'>" +
+            "<div><span class='esp-badge'>" + badge + "</span><strong>" + item.chip.name + "</strong> <small>" + item.chip.tag + "</small></div>" +
+            "<span class='esp-score'>匹配度 " + item.score + "%</span>" +
+          "</div>" +
+          "<p class='esp-spec'><strong>核心规格：</strong>" + item.chip.cpu + " ｜ " + item.chip.radio + "</p>" +
+          reasonHtml +
+          "<p class='esp-pitfall'><strong>工程避坑：</strong>" + item.chip.pitfall + " <a href='" + item.chip.href + "'>查看详解 →</a></p>" +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  ["esp-radio", "esp-display", "esp-ai", "esp-cost"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", scoreChips);
+  });
+  scoreChips();
+})();
+</script>
+</body>
+</html>

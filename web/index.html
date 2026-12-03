@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIoT Engineering Tools — Offline Toolbox | ZedIoT / 星野云联</title>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f7fb; color: #0f172a; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 48px 20px; }
+    h1 { margin: 0 0 10px; font-size: 30px; }
+    p.sub { margin: 0 0 28px; color: #475569; line-height: 1.6; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .card { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid #dce5ef; border-radius: 12px; background: #fff; text-decoration: none; color: inherit; }
+    .card:hover { border-color: #0f4c81; }
+    .card small { color: #0f4c81; font-weight: 600; }
+    .card strong { font-size: 17px; }
+    .card span { color: #475569; font-size: 13.5px; line-height: 1.6; }
+    footer { margin-top: 36px; font-size: 13px; color: #64748b; }
+    footer a { color: #0f4c81; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>AIoT Engineering Tools (Offline Toolbox)</h1>
+    <p class="sub">Zero-dependency offline calculators &amp; checklists maintained by <a href="https://www.zedyer.com/">星野云联 (ZedYer)</a> &amp; <a href="https://zediot.com/">ZedIoT</a>.</p>
+    <div class="grid">
+      <a class="card" href="./edge-llm-memory-calculator.html">
+        <small>Edge AI</small>
+        <strong>边缘大模型显存与量化测算器</strong>
+        <span>测算 Qwen / DeepSeek / Llama 在 RK3588、Jetson 与私有 GPU 上的权重 + KV Cache 峰值占用。</span>
+      </a>
+      <a class="card" href="./esp32-chip-selector.html">
+        <small>Hardware Selection</small>
+        <strong>ESP32 全系列交互式芯片选型器</strong>
+        <span>按 Wi-Fi 6 / Matter / 屏显相机 / 语音 AI 与 BOM 成本匹配 C3 / S3 / C6 / P4。</span>
+      </a>
+      <a class="card" href="./iot-mqtt-modbus-capacity-calculator.html">
+        <small>IoT Capacity</small>
+        <strong>MQTT/Modbus 并发带宽与存储测算器</strong>
+        <span>估算设备吞吐、公网带宽、单张 4G 卡月耗流量与时序库留存磁盘容量。</span>
+      </a>
+      <a class="card" href="./tuya-project-readiness-checklist.html">
+        <small>Project Scoping</small>
+        <strong>涂鸦 AIoT 项目启动自检清单</strong>
+        <span>梳理模组、OEM/SDK App、云端 API 与出海合规输入项。</span>
+      </a>
+    </div>
+    <footer>
+      Live hosted versions: <a href="https://www.zedyer.com/services/">www.zedyer.com/services/</a> · <a href="https://zediot.com/">zediot.com</a> · <a href="https://github.com/zediot/aiot-engineering-tools">GitHub</a>
+    </footer>
+  </div>
+</body>
+</html>

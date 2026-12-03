@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>物联网 MQTT/Modbus 并发带宽与存储测算器 | ZedIoT / 星野云联</title>
+  <style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; background: #f5f7fb; --accent: #f28a2e; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  a { text-decoration: none; }
+  .btn-primary { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 8px; background: #0f4c81; color: #fff; font-size: 14px; font-weight: 600; }
+  .tool-hero { padding: 48px 0 36px !important; }
+
+
+  .tool-hero {
+    padding: 132px 0 48px;
+    background: linear-gradient(135deg, #0f1f33 0%, #1b3654 100%);
+    color: #fff;
+  }
+  .tool-breadcrumb { display: flex; gap: 8px; margin-bottom: 16px; font-size: 13px; color: rgba(255, 255, 255, 0.72); }
+  .tool-breadcrumb a { color: rgba(255, 255, 255, 0.88); }
+  .tool-hero h1 { margin: 0 0 14px; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.2; }
+  .tool-hero p { max-width: 780px; margin: 0; color: rgba(255, 255, 255, 0.88); font-size: 16px; line-height: 1.7; }
+
+  .tool-workspace { background: #f5f7fb; padding: 42px 0; }
+  .tool-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 24px; align-items: start; }
+  .tool-panel { padding: 26px; border: 1px solid #dce5ef; border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgba(15, 31, 51, 0.05); }
+  .tool-panel h2 { margin: 0 0 18px; color: #0f172a; font-size: 19px; }
+
+  .tool-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 15px; }
+  .tool-field span { color: #334155; font-size: 13.5px; font-weight: 600; }
+  .tool-field input,
+  .tool-field select {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #0f172a;
+    font-size: 14px;
+  }
+  .tool-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+  .tool-verdict { padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; }
+  .tool-verdict.is-ok { background: #ecfdf5; border: 1px solid #86efac; color: #166534; }
+  .tool-verdict.is-warn { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+  .tool-verdict.is-fail { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+
+  .tool-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .tool-metric { padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; }
+  .tool-metric span { display: block; color: #64748b; font-size: 12px; margin-bottom: 4px; }
+  .tool-metric strong { color: #0f172a; font-size: 17px; }
+  .tool-metric.is-total { background: #eff6ff; border-color: #bfdbfe; }
+  .tool-metric.is-total strong { color: #0f4c81; }
+
+  .tool-advice { padding: 13px 15px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; color: #334155; font-size: 13.5px; line-height: 1.65; margin-bottom: 18px; }
+  .tool-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-outline-dark { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border: 1px solid #0f4c81; border-radius: 8px; color: #0f4c81; font-size: 14px; font-weight: 600; }
+
+  .tool-related { padding: 40px 0 60px; background: #fff; }
+  .tool-related h2 { margin: 0 0 18px; font-size: 21px; color: #0f172a; }
+  .tool-links-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 36px; }
+  .tool-links-grid a { display: flex; flex-direction: column; gap: 5px; padding: 15px 17px; border: 1px solid #dce5ef; border-radius: 10px; background: #f8fafc; color: #0f172a; }
+  .tool-links-grid a:hover { border-color: var(--accent); background: #fff; }
+  .tool-links-grid small { color: #64748b; font-size: 12px; }
+  .tool-links-grid strong { font-size: 14.5px; line-height: 1.45; }
+
+  .tool-faq details { padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px; background: #f8fafc; }
+  .tool-faq summary { cursor: pointer; font-weight: 600; color: #0f172a; font-size: 15px; }
+  .tool-faq p { margin: 10px 0 0; color: #475569; font-size: 14px; line-height: 1.7; }
+
+  @media (max-width: 900px {
+    .tool-grid, .tool-row-2, .tool-links-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div style="background:#0b1727;color:#cbd5e1;padding:10px 20px;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    <span><a href="./index.html" style="color:#fff;font-weight:600;">← 返回离线工具箱</a></span>
+    <span>在线完整版：<a href="https://www.zedyer.com/tools/iot-mqtt-modbus-capacity-calculator/" style="color:#f28a2e;">https://www.zedyer.com/tools/iot-mqtt-modbus-capacity-calculator/</a></span>
+  </div>
+  
+  <section class="tool-hero">
+    <div class="container">
+      <nav class="tool-breadcrumb" aria-label="面包屑">
+        <a href="https://www.zedyer.com/">首页</a>
+        <span>/</span>
+        <a href="https://www.zedyer.com/services/">工程服务</a>
+        <span>/</span>
+        <span>MQTT/Modbus 并发与存储测算器</span>
+      </nav>
+      <h1>物联网设备并发与 MQTT/Modbus 带宽/存储估算器</h1>
+      <p>
+        输入设备规模、上报周期、载荷大小、协议类型与留存天数，实时测算稳态/峰值吞吐（Msg/s）、服务器带宽、单卡月耗流量及工业时序库磁盘容量，辅助私有化部署与网关选型。
+      </p>
+    </div>
+  </section>
+
+  <section class="section tool-workspace">
+    <div class="container tool-grid">
+      <form class="tool-panel" id="iot-cap-form" onsubmit="return false;">
+        <h2>1. 配置设备与采集参数</h2>
+
+        <div class="tool-row-2">
+          <label class="tool-field">
+            <span>在线设备总数（台）</span>
+            <input id="iot-devices" type="number" min="1" max="5000000" step="10" value="5000" />
+          </label>
+          <label class="tool-field">
+            <span>单设备上报周期（秒）</span>
+            <select id="iot-interval">
+              <option value="1">1 秒（高频实时监控）</option>
+              <option value="5">5 秒（产线/PLC 轮询）</option>
+              <option value="10" selected>10 秒（工业网关常规）</option>
+              <option value="30">30 秒（商用设备运维）</option>
+              <option value="60">60 秒（常规环境传感）</option>
+              <option value="300">300 秒（低功耗电池节点）</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="tool-row-2">
+          <label class="tool-field">
+            <span>单条有效载荷 Payload（Bytes）</span>
+            <select id="iot-payload">
+              <option value="64">64 B（精简二进制 / Protobuf）</option>
+              <option value="256" selected>256 B（标准 JSON 遥测）</option>
+              <option value="512">512 B（多点位 JSON 报文）</option>
+              <option value="1024">1,024 B（含状态与告警详情）</option>
+            </select>
+          </label>
+          <label class="tool-field">
+            <span>接入协议与传输方式</span>
+            <select id="iot-proto">
+              <option value="95|mqtt-qos1" selected>MQTT over TLS（QoS 1，推荐生产）</option>
+              <option value="65|mqtt-qos0">MQTT（QoS 0，高吞吐弱确认）</option>
+              <option value="480|https">HTTPS REST POST（短连接/保活）</option>
+              <option value="110|modbus-gw">Modbus RTU/TCP → 边缘网关汇聚 MQTT</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="tool-row-2">
+          <label class="tool-field">
+            <span>单设备采集点位数（Tags）</span>
+            <input id="iot-tags" type="number" min="1" max="500" step="1" value="12" />
+          </label>
+          <label class="tool-field">
+            <span>历史数据保留周期</span>
+            <select id="iot-days">
+              <option value="30">30 天（1 个月）</option>
+              <option value="90">90 天（1 季度）</option>
+              <option value="180">180 天（半年）</option>
+              <option value="365" selected>365 天（1 年）</option>
+              <option value="1095">1,095 天（3 年合规留存）</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="tool-row-2">
+          <label class="tool-field">
+            <span>峰值突发系数（重连/告警风暴）</span>
+            <select id="iot-burst">
+              <option value="2">2×（稳定内网专线）</option>
+              <option value="3" selected>3×（通用公网推荐）</option>
+              <option value="5">5×（强波动弱网 / 批量 OTA）</option>
+            </select>
+          </label>
+          <label class="tool-field">
+            <span>时序数据库压缩效率</span>
+            <select id="iot-tsdb">
+              <option value="3.5" selected>专用时序库（TDengine / InfluxDB，约 3.5 B/点）</option>
+              <option value="12">关系型/Timescale 未深度压缩（约 12 B/点）</option>
+              <option value="28">通用 MySQL / MongoDB 原始行存储（约 28 B/点）</option>
+            </select>
+          </label>
+        </div>
+      </form>
+
+      <div class="tool-panel tool-result" aria-live="polite">
+        <h2>2. 实时容量与架构评估</h2>
+        <div class="tool-verdict" id="iot-verdict">计算中…</div>
+
+        <div class="tool-metrics">
+          <div class="tool-metric">
+            <span>稳态 / 峰值吞吐</span>
+            <strong id="out-tps">-- Msg/s</strong>
+          </div>
+          <div class="tool-metric">
+            <span>稳态 / 峰值公网带宽</span>
+            <strong id="out-bw">-- Mbps</strong>
+          </div>
+          <div class="tool-metric">
+            <span>单张 4G 卡月耗流量</span>
+            <strong id="out-sim">-- MB/月</strong>
+          </div>
+          <div class="tool-metric is-total">
+            <span>预估历史总存储（含余量）</span>
+            <strong id="out-storage">-- GB</strong>
+          </div>
+        </div>
+
+        <div class="tool-advice" id="out-arch"></div>
+
+        <div class="tool-actions">
+          <a class="btn btn-primary" href="https://www.zedyer.com/services/private-cloud-deployment/">查看物联网私有化部署服务 →</a>
+          <a class="btn btn-outline-dark" href="https://www.zedyer.com/services/industrial-protocol-integration/">工业协议与边缘网关方案</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tool-related">
+    <div class="container">
+      <h2>延伸工程指南与配套工具</h2>
+      <div class="tool-links-grid">
+        <a href="https://www.zedyer.com/iot-knowledge/8-opensource-iot-platform/">
+          <small>平台选型</small>
+          <strong>国外最佳的 8 个开源物联网平台与二次开发选型指南</strong>
+        </a>
+        <a href="https://www.zedyer.com/iot-knowledge/node-red-modbus-server-mqtt-server/">
+          <small>网关实战</small>
+          <strong>使用 Node-RED + Modbus Server 快速搭建协议转换与 MQTT 网关</strong>
+        </a>
+        <a href="https://www.zedyer.com/tools/edge-llm-memory-calculator/">
+          <small>在线工具</small>
+          <strong>边缘大模型显存与量化测算器（RK3588 / Jetson / GPU）</strong>
+        </a>
+        <a href="https://www.zedyer.com/tools/esp32-chip-selector/">
+          <small>在线工具</small>
+          <strong>ESP32 全系列交互式芯片选型器（C3 / S3 / C6 / P4）</strong>
+        </a>
+      </div>
+
+      </div></section>
+
+  <script>
+(function () {
+  var elDev = document.getElementById("iot-devices");
+  var elInt = document.getElementById("iot-interval");
+  var elPay = document.getElementById("iot-payload");
+  var elProto = document.getElementById("iot-proto");
+  var elTags = document.getElementById("iot-tags");
+  var elDays = document.getElementById("iot-days");
+  var elBurst = document.getElementById("iot-burst");
+  var elTsdb = document.getElementById("iot-tsdb");
+
+  function fmtNum(n) {
+    if (n >= 10000) return (n / 10000).toFixed(2) + " 万";
+    if (n >= 1000) return n.toFixed(0);
+    return n.toFixed(1);
+  }
+
+  function calc() {
+    var devices = Math.max(1, parseInt(elDev.value, 10) || 5000);
+    var interval = Math.max(1, parseFloat(elInt.value) || 10);
+    var payload = Math.max(16, parseFloat(elPay.value) || 256);
+    var protoParts = elProto.value.split("|");
+    var overhead = parseFloat(protoParts[0]) || 95;
+    var protoKey = protoParts[1] || "mqtt-qos1";
+    var tags = Math.max(1, parseInt(elTags.value, 10) || 12);
+    var days = Math.max(1, parseInt(elDays.value, 10) || 365);
+    var burst = Math.max(1, parseFloat(elBurst.value) || 3);
+    var bytesPerPoint = parseFloat(elTsdb.value) || 3.5;
+
+    var msgPerSec = devices / interval;
+    var peakMsgPerSec = msgPerSec * burst;
+
+    // Total wire bytes per message (include periodic keepalive ~60B/60s amortized)
+    var wireBytesPerMsg = payload + overhead;
+    var steadyBps = msgPerSec * wireBytesPerMsg * 8;
+    var steadyMbps = steadyBps / 1e6;
+    var peakMbps = steadyMbps * burst;
+
+    // Single SIM monthly consumption (30 days): messages + keepalive (60B/60s) + ~8% reconnect/TLS overhead
+    var msgsPerMonth = (30 * 86400) / interval;
+    var keepaliveBytesMonth = (30 * 86400 / 60) * 60;
+    var simMbPerMonth = ((msgsPerMonth * wireBytesPerMsg + keepaliveBytesMonth) * 1.08) / (1024 * 1024);
+
+    // TSDB storage (bytesPerPoint * total points * 1.25 index/WAL margin)
+    var totalPoints = msgPerSec * tags * 86400 * days;
+    var storageGb = (totalPoints * bytesPerPoint * 1.25) / (1024 * 1024 * 1024);
+
+    document.getElementById("out-tps").textContent = fmtNum(msgPerSec) + " / " + fmtNum(peakMsgPerSec) + " /s";
+    document.getElementById("out-bw").textContent = steadyMbps.toFixed(2) + " / " + peakMbps.toFixed(2) + " Mbps";
+    document.getElementById("out-sim").textContent = simMbPerMonth >= 1024
+      ? (simMbPerMonth / 1024).toFixed(2) + " GB/月"
+      : simMbPerMonth.toFixed(1) + " MB/月";
+    document.getElementById("out-storage").textContent = storageGb >= 1024
+      ? (storageGb / 1024).toFixed(2) + " TB"
+      : storageGb.toFixed(1) + " GB";
+
+    var verdict = document.getElementById("iot-verdict");
+    var arch = document.getElementById("out-arch");
+
+    var modbusNote = protoKey === "modbus-gw"
+      ? " 现场侧提示：9600 bps RS-485 单条总线建议挂载 ≤ 24–32 台仪表，若需 " + interval + " 秒级轮询，建议按产线拆分多路边缘网关并发汇聚，并开启断网本地缓存。"
+      : "";
+    var httpsNote = protoKey === "https"
+      ? " 协议提示：HTTPS 报头与握手开销远高于 MQTT，同等设备规模下 4G 流量与服务端 CPU 消耗通常高 2–4 倍，高频遥测建议切换为 MQTT 长连接。"
+      : "";
+
+    if (peakMsgPerSec <= 2000 && devices <= 10000) {
+      verdict.className = "tool-verdict is-ok";
+      verdict.textContent = "轻量级规模：单机或双机高可用（4C8G–8C16G）即可稳定承载，建议采用 EMQX + TDengine/InfluxDB。";
+      arch.textContent = "推荐架构：1–2 台应用/Broker 节点（前置 SLB/Nginx 终止 TLS）+ 独立时序库磁盘，按峰值预留 " + Math.max(5, Math.ceil(peakMbps * 1.3)) + " Mbps 独享公网带宽。" + modbusNote + httpsNote;
+    } else if (peakMsgPerSec <= 20000 && devices <= 100000) {
+      verdict.className = "tool-verdict is-warn";
+      verdict.textContent = "中大型并发：建议采用 3 节点 EMQX 集群 + 消息队列（Kafka/Pulsar）削峰 + 专用时序库分片存储。";
+      arch.textContent = "推荐架构：分离连接层（3 节点 EMQX）与规则计算层，开启设备端随机退避重连防止断网风暴；按峰值预留 " + Math.ceil(peakMbps * 1.3) + " Mbps 带宽，并配置冷热数据分层归档。" + modbusNote + httpsNote;
+    } else {
+      verdict.className = "tool-verdict is-fail";
+      verdict.textContent = "超大规模高并发（峰值 " + fmtNum(peakMsgPerSec) + " Msg/s）：必须进行多可用区集群化架构设计与二进制载荷压缩。";
+      arch.textContent = "推荐架构：强烈建议改用 Protobuf/CBOR 二进制编码并在边缘网关侧做变化上报（死区过滤/聚合），后端采用多节点 EMQX + Kafka + 分布式 TDengine/ClickHouse 集群，建议预约架构专项压测。" + modbusNote + httpsNote;
+    }
+  }
+
+  [elDev, elInt, elPay, elProto, elTags, elDays, elBurst, elTsdb].forEach(function (el) {
+    el.addEventListener("input", calc);
+    el.addEventListener("change", calc);
+  });
+  calc();
+})();
+</script>
+</body>
+</html>

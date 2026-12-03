@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>边缘大模型显存与量化测算器 | ZedIoT / 星野云联</title>
+  <style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; background: #f5f7fb; --accent: #f28a2e; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  a { text-decoration: none; }
+  .btn-primary { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 8px; background: #0f4c81; color: #fff; font-size: 14px; font-weight: 600; }
+  .tool-hero { padding: 48px 0 36px !important; }
+
+
+  .tool-hero {
+    padding: 132px 0 48px;
+    background: linear-gradient(135deg, #0f1f33 0%, #1b3654 100%);
+    color: #fff;
+  }
+  .tool-breadcrumb {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .tool-breadcrumb a { color: rgba(255, 255, 255, 0.88); }
+  .tool-hero h1 { margin: 0 0 14px; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.2; }
+  .tool-hero p { max-width: 780px; margin: 0; color: rgba(255, 255, 255, 0.88); font-size: 16px; line-height: 1.7; }
+
+  .tool-workspace { background: #f5f7fb; padding: 42px 0; }
+  .tool-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 24px; align-items: start; }
+  .tool-panel { padding: 26px; border: 1px solid #dce5ef; border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgba(15, 31, 51, 0.05); }
+  .tool-panel h2 { margin: 0 0 18px; color: #0f172a; font-size: 19px; }
+
+  .tool-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 15px; }
+  .tool-field span { color: #334155; font-size: 13.5px; font-weight: 600; }
+  .tool-field input,
+  .tool-field select {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #0f172a;
+    font-size: 14px;
+  }
+  .tool-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+  .tool-verdict { padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; }
+  .tool-verdict.is-ok { background: #ecfdf5; border: 1px solid #86efac; color: #166534; }
+  .tool-verdict.is-warn { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+  .tool-verdict.is-fail { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+
+  .tool-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .tool-metric { padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; }
+  .tool-metric span { display: block; color: #64748b; font-size: 12px; margin-bottom: 4px; }
+  .tool-metric strong { color: #0f172a; font-size: 20px; }
+  .tool-metric.is-total { background: #eff6ff; border-color: #bfdbfe; }
+  .tool-metric.is-total strong { color: #0f4c81; }
+
+  .tool-bar-wrap { margin-bottom: 16px; }
+  .tool-bar-head { display: flex; justify-content: space-between; font-size: 13px; color: #334155; margin-bottom: 6px; }
+  .tool-bar-track { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+  .tool-bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+
+  .tool-advice { padding: 13px 15px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; color: #334155; font-size: 13.5px; line-height: 1.65; margin-bottom: 18px; }
+  .tool-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-outline-dark { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border: 1px solid #0f4c81; border-radius: 8px; color: #0f4c81; font-size: 14px; font-weight: 600; }
+
+  .tool-related { padding: 40px 0 60px; background: #fff; }
+  .tool-related h2 { margin: 0 0 18px; font-size: 21px; color: #0f172a; }
+  .tool-links-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 36px; }
+  .tool-links-grid a { display: flex; flex-direction: column; gap: 5px; padding: 15px 17px; border: 1px solid #dce5ef; border-radius: 10px; background: #f8fafc; color: #0f172a; }
+  .tool-links-grid a:hover { border-color: var(--accent); background: #fff; }
+  .tool-links-grid small { color: #64748b; font-size: 12px; }
+  .tool-links-grid strong { font-size: 14.5px; line-height: 1.45; }
+
+  .tool-faq details { padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px; background: #f8fafc; }
+  .tool-faq summary { cursor: pointer; font-weight: 600; color: #0f172a; font-size: 15px; }
+  .tool-faq p { margin: 10px 0 0; color: #475569; font-size: 14px; line-height: 1.7; }
+
+  @media (max-width: 900px {
+    .tool-grid, .tool-row-2, .tool-links-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div style="background:#0b1727;color:#cbd5e1;padding:10px 20px;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    <span><a href="./index.html" style="color:#fff;font-weight:600;">← 返回离线工具箱</a></span>
+    <span>在线完整版：<a href="https://www.zedyer.com/tools/edge-llm-memory-calculator/" style="color:#f28a2e;">https://www.zedyer.com/tools/edge-llm-memory-calculator/</a></span>
+  </div>
+  
+  <section class="tool-hero">
+    <div class="container">
+      <nav class="tool-breadcrumb" aria-label="面包屑">
+        <a href="https://www.zedyer.com/">首页</a>
+        <span>/</span>
+        <a href="https://www.zedyer.com/services/">工程服务</a>
+        <span>/</span>
+        <span>边缘大模型显存测算器</span>
+      </nav>
+      <h1>边缘大模型显存与量化测算器</h1>
+      <p>
+        输入模型参数量、量化精度、上下文长度与并发路数，实时估算模型权重、KV Cache 与运行时峰值内存占用，快速判断 RK3588、Jetson 或私有 GPU 硬件是否够用。
+      </p>
+    </div>
+  </section>
+
+  <section class="section tool-workspace">
+    <div class="container tool-grid">
+      <form class="tool-panel" id="llm-calc-form" onsubmit="return false;">
+        <h2>1. 配置模型与部署参数</h2>
+
+        <label class="tool-field">
+          <span>选择常见开源模型预设</span>
+          <select id="llm-preset">
+            <option value="qwen2.5-1.5b">Qwen2.5-1.5B (1.5B · GQA 2 KV heads)</option>
+            <option value="qwen2.5-3b">Qwen2.5-3B (3.1B · GQA 2 KV heads)</option>
+            <option value="qwen2.5-7b" selected>Qwen2.5-7B / DeepSeek-R1-Distill-7B (7.6B · GQA 4 KV heads)</option>
+            <option value="llama3.1-8b">Llama-3.1-8B / DeepSeek-R1-Distill-8B (8.0B · GQA 8 KV heads)</option>
+            <option value="qwen2.5-14b">Qwen2.5-14B / DeepSeek-R1-Distill-14B (14.8B · GQA 8 KV heads)</option>
+            <option value="qwen2.5-32b">Qwen2.5-32B / DeepSeek-R1-Distill-32B (32.8B · GQA 8 KV heads)</option>
+            <option value="custom">自定义参数量</option>
+          </select>
+        </label>
+
+        <div class="tool-row-2">
+          <label class="tool-field">
+            <span>参数量（Billion / 十亿）</span>
+            <input id="llm-params" type="number" min="0.5" max="120" step="0.1" value="7.6" />
+          </label>
+          <label class="tool-field">
+            <span>权重存储量化精度</span>
+            <select id="llm-quant">
+              <option value="2.0">FP16 / BF16（约 2.0 B/参数）</option>
+              <option value="1.05">INT8 / Q8_0（约 1.05 B/参数）</option>
+              <option value="0.58" selected>INT4 / Q4_K_M / W4A16（约 0.58 B/参数）</option>
+              <option value="0.50">极致 INT4 / W4A8（约 0.50 B/参数）</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="tool-row-2">
+          <label class="tool-field">
+            <span>上下文长度（Tokens）</span>
+            <select id="llm-ctx">
+              <option value="2048">2,048 (2K)</option>
+              <option value="4096" selected>4,096 (4K)</option>
+              <option value="8192">8,192 (8K)</option>
+              <option value="16384">16,384 (16K)</option>
+              <option value="32768">32,768 (32K)</option>
+            </select>
+          </label>
+          <label class="tool-field">
+            <span>并发路数（Batch / 会话数）</span>
+            <select id="llm-batch">
+              <option value="1" selected>1 路（单终端交互）</option>
+              <option value="2">2 路并发</option>
+              <option value="4">4 路并发</option>
+              <option value="8">8 路并发</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="tool-row-2">
+          <label class="tool-field">
+            <span>KV Cache 精度</span>
+            <select id="llm-kv-quant">
+              <option value="2" selected>FP16（2 Bytes，默认精度）</option>
+              <option value="1">FP8 / Q8（1 Byte，主流压缩）</option>
+              <option value="0.5">INT4（0.5 Byte，需引擎支持）</option>
+            </select>
+          </label>
+          <label class="tool-field">
+            <span>目标边缘 / 私有化硬件内存</span>
+            <select id="llm-hw">
+              <option value="8|1.6|RK3588 8GB 边缘盒（共享系统内存）" selected>RK3588 8GB（共享内存）</option>
+              <option value="16|2.0|RK3588 16GB 边缘盒（共享系统内存）">RK3588 16GB（共享内存）</option>
+              <option value="32|2.5|RK3588 32GB 工控主机">RK3588 32GB（共享内存）</option>
+              <option value="8|1.8|Jetson Orin Nano 8GB（统一内存）">Jetson Orin Nano 8GB</option>
+              <option value="16|1.2|独立 GPU 16GB 显存（如 RTX 4060 Ti / T4）">独立 GPU 16GB 显存</option>
+              <option value="24|1.4|独立 GPU 24GB 显存（如 RTX 4090 / L4）">独立 GPU 24GB 显存</option>
+              <option value="48|2.0|双卡 / 48GB 显存服务器（如 L40S / A6000）">48GB 专业卡 / 双卡 24GB</option>
+            </select>
+          </label>
+        </div>
+      </form>
+
+      <div class="tool-panel tool-result" aria-live="polite">
+        <h2>2. 实时显存与适配评估</h2>
+        <div class="tool-verdict" id="llm-verdict">计算中…</div>
+
+        <div class="tool-metrics">
+          <div class="tool-metric">
+            <span>模型权重占用</span>
+            <strong id="out-weights">-- GB</strong>
+          </div>
+          <div class="tool-metric">
+            <span>KV Cache 占用</span>
+            <strong id="out-kv">-- GB</strong>
+          </div>
+          <div class="tool-metric">
+            <span>系统与引擎开销</span>
+            <strong id="out-overhead">-- GB</strong>
+          </div>
+          <div class="tool-metric is-total">
+            <span>预估峰值总占用</span>
+            <strong id="out-total">-- GB</strong>
+          </div>
+        </div>
+
+        <div class="tool-bar-wrap">
+          <div class="tool-bar-head">
+            <span id="out-hw-label">目标硬件</span>
+            <strong id="out-pct">0%</strong>
+          </div>
+          <div class="tool-bar-track">
+            <div class="tool-bar-fill" id="out-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="tool-advice" id="out-advice"></div>
+
+        <div class="tool-actions">
+          <a class="btn btn-primary" href="https://www.zedyer.com/products/rockchip-chips/">查看 Rockchip 核心板选型 →</a>
+          <a class="btn btn-outline-dark" href="https://www.zedyer.com/contact/">提交硬件与模型评估需求</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tool-related">
+    <div class="container">
+      <h2>延伸工程指南与配套工具</h2>
+      <div class="tool-links-grid">
+        <a href="https://www.zedyer.com/iot-knowledge/edge-llm-memory-sizing-quantization-kv-cache/">
+          <small>深度文章</small>
+          <strong>8 GB 设备能跑 2 GB 大模型吗？把内存账算到并发那一刻</strong>
+        </a>
+        <a href="https://www.zedyer.com/iot-knowledge/rk3588-rkllm-local-llm-deployment-guide/">
+          <small>部署实战</small>
+          <strong>RK3588 部署 RKLLM：先锁版本，再转换模型和验证板端推理</strong>
+        </a>
+        <a href="https://www.zedyer.com/tools/esp32-chip-selector/">
+          <small>在线工具</small>
+          <strong>ESP32 全系列交互式芯片选型器（C3 / S3 / C6 / P4）</strong>
+        </a>
+        <a href="https://www.zedyer.com/tools/tuya-project-readiness-checklist/">
+          <small>在线工具</small>
+          <strong>涂鸦 AIoT 项目启动与技术准备自检清单</strong>
+        </a>
+      </div>
+
+      </div></section>
+
+  <script>
+(function () {
+  var PRESETS = {
+    "qwen2.5-1.5b": { params: 1.5, layers: 28, kvHeads: 2, headDim: 128 },
+    "qwen2.5-3b": { params: 3.1, layers: 36, kvHeads: 2, headDim: 128 },
+    "qwen2.5-7b": { params: 7.6, layers: 28, kvHeads: 4, headDim: 128 },
+    "llama3.1-8b": { params: 8.0, layers: 32, kvHeads: 8, headDim: 128 },
+    "qwen2.5-14b": { params: 14.8, layers: 48, kvHeads: 8, headDim: 128 },
+    "qwen2.5-32b": { params: 32.8, layers: 64, kvHeads: 8, headDim: 128 }
+  };
+
+  var elPreset = document.getElementById("llm-preset");
+  var elParams = document.getElementById("llm-params");
+  var elQuant = document.getElementById("llm-quant");
+  var elCtx = document.getElementById("llm-ctx");
+  var elBatch = document.getElementById("llm-batch");
+  var elKvQuant = document.getElementById("llm-kv-quant");
+  var elHw = document.getElementById("llm-hw");
+
+  function calc() {
+    var preset = PRESETS[elPreset.value];
+    var params = Math.max(0.5, parseFloat(elParams.value) || 7.6);
+    var layers = preset ? preset.layers : Math.round(24 + params * 1.1);
+    var kvHeads = preset ? preset.kvHeads : (params <= 4 ? 4 : 8);
+    var headDim = preset ? preset.headDim : 128;
+
+    var bytesPerParam = parseFloat(elQuant.value) || 0.58;
+    var ctx = parseInt(elCtx.value, 10) || 4096;
+    var batch = parseInt(elBatch.value, 10) || 1;
+    var kvBytes = parseFloat(elKvQuant.value) || 2;
+
+    var hwParts = elHw.value.split("|");
+    var hwMem = parseFloat(hwParts[0]) || 8;
+    var hwOverhead = parseFloat(hwParts[1]) || 1.6;
+    var hwLabel = hwParts[2] || "目标硬件";
+
+    var weightGb = (params * 1e9 * bytesPerParam) / (1024 * 1024 * 1024);
+    var kvGb = (2 * layers * kvHeads * headDim * ctx * batch * kvBytes) / (1024 * 1024 * 1024);
+    var runtimeGb = hwOverhead + Math.min(1.5, weightGb * 0.08);
+    var totalGb = weightGb + kvGb + runtimeGb;
+    var pct = (totalGb / hwMem) * 100;
+
+    document.getElementById("out-weights").textContent = weightGb.toFixed(2) + " GB";
+    document.getElementById("out-kv").textContent = kvGb.toFixed(2) + " GB";
+    document.getElementById("out-overhead").textContent = runtimeGb.toFixed(2) + " GB";
+    document.getElementById("out-total").textContent = totalGb.toFixed(2) + " GB";
+    document.getElementById("out-hw-label").textContent = hwLabel + "（总容量 " + hwMem + " GB）";
+    document.getElementById("out-pct").textContent = pct.toFixed(1) + "%";
+
+    var bar = document.getElementById("out-bar");
+    bar.style.width = Math.min(100, pct).toFixed(1) + "%";
+
+    var verdict = document.getElementById("llm-verdict");
+    var advice = document.getElementById("out-advice");
+
+    if (pct <= 80) {
+      verdict.className = "tool-verdict is-ok";
+      bar.style.background = "#16a34a";
+      verdict.textContent = "适配良好：预计剩余 " + (hwMem - totalGb).toFixed(2) + " GB 安全余量，可用于生产验证。";
+      advice.textContent = "工程建议：锁定当前量化权重与推理引擎版本，在目标设备上做连续 24 小时满载烤机，确认温升不会触发 NPU/GPU 降频。";
+    } else if (pct <= 96) {
+      verdict.className = "tool-verdict is-warn";
+      bar.style.background = "#d97706";
+      verdict.textContent = "临界风险：内存占用已达 " + pct.toFixed(1) + "%，高负载或长对话易触发 OOM / 抖动。";
+      advice.textContent = "优化路径：① 开启 KV Cache FP8/Q8 量化；② 将最大上下文收紧至 4K；③ 限制并发路数为 1–2 路，或升级至更高内存规格硬件。";
+    } else {
+      verdict.className = "tool-verdict is-fail";
+      bar.style.background = "#dc2626";
+      verdict.textContent = "显存不足：超出目标硬件容量 " + (totalGb - hwMem).toFixed(2) + " GB，无法直接加载运行。";
+      advice.textContent = "调整建议：换用更小参数量模型（如 1.5B / 3B / 7B INT4）、采用 INT4 量化，或升级至 16GB/24GB 及以上内存的 RK3588 / 独立 GPU 方案。";
+    }
+  }
+
+  elPreset.addEventListener("change", function () {
+    if (PRESETS[elPreset.value]) {
+      elParams.value = String(PRESETS[elPreset.value].params);
+    }
+    calc();
+  });
+  [elParams, elQuant, elCtx, elBatch, elKvQuant, elHw].forEach(function (el) {
+    el.addEventListener("input", calc);
+    el.addEventListener("change", calc);
+  });
+  calc();
+})();
+</script>
+</body>
+</html>
